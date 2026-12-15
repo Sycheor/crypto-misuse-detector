@@ -1,0 +1,791 @@
+{
+  "version": "1.0",
+  "created": "2026-12-14",
+  "labels_meaning": {
+    "insecure": "the code shows the misuse",
+    "secure": "the code is safe for this rule; a detector should not flag it",
+    "requires_context": "static code alone can't decide whether this is a vulnerability"
+  },
+  "reviewer_decision_values": [
+    "pending",
+    "accepted",
+    "changed"
+  ],
+  "samples": [
+    {
+      "id": "D01",
+      "file": "samples/dev/insecure/d01_webhook_signature.py",
+      "split": "dev",
+      "family": "webhook-signature",
+      "rule_id": "R1",
+      "category": "Weak algorithms / hashes",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "rationale": "MD5 builds the webhook authentication signature, so a security use is clear; MD5 is unfit for this.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D02",
+      "file": "samples/dev/secure/d02_webhook_signature.py",
+      "split": "dev",
+      "family": "webhook-signature",
+      "rule_id": "R1",
+      "category": "Weak algorithms / hashes",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same webhook check using HMAC-SHA256: the correct construction and hash.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D03",
+      "file": "samples/dev/requires_context/d03_report_cache.py",
+      "split": "dev",
+      "family": "report-cache",
+      "rule_id": "R1",
+      "category": "Weak algorithms / hashes",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "rationale": "MD5 only builds a cache key from report parameters; whether anything relies on it for security can't be seen from the code.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D04",
+      "file": "samples/dev/insecure/d04_crm_field_encryption.py",
+      "split": "dev",
+      "family": "crm-fields",
+      "rule_id": "R2",
+      "category": "Insecure encryption mode",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 12,
+          "end": 12
+        },
+        {
+          "start": 18,
+          "end": 18
+        }
+      ],
+      "rationale": "AES in ECB mode encrypts customer contact fields: equal inputs give equal ciphertexts and nothing detects tampering.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D05",
+      "file": "samples/dev/secure/d05_crm_field_encryption.py",
+      "split": "dev",
+      "family": "crm-fields",
+      "rule_id": "R2",
+      "category": "Insecure encryption mode",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same fields encrypted with AES-GCM, a library-generated nonce and tag verification on decrypt.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D06",
+      "file": "samples/dev/insecure/d06_settings_encryption.py",
+      "split": "dev",
+      "family": "settings-encryption",
+      "rule_id": "R3",
+      "category": "Hardcoded key material",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 4,
+          "end": 4
+        }
+      ],
+      "rationale": "The Fernet key protecting stored secrets is a literal in the source.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D07",
+      "file": "samples/dev/secure/d07_settings_encryption.py",
+      "split": "dev",
+      "family": "settings-encryption",
+      "rule_id": "R3",
+      "category": "Hardcoded key material",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same Fernet setup with the key read from the environment at runtime.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D08",
+      "file": "samples/dev/requires_context/test_d08_token_vault.py",
+      "split": "dev",
+      "family": "token-vault-tests",
+      "rule_id": "R3",
+      "category": "Hardcoded key material",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "rationale": "A literal AES key inside a unit test file; normal for tests, a problem only if the key is reused outside them.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D09",
+      "file": "samples/dev/insecure/d09_password_reset.py",
+      "split": "dev",
+      "family": "password-reset",
+      "rule_id": "R4",
+      "category": "Weak random source",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 11,
+          "end": 11
+        }
+      ],
+      "rationale": "Password reset tokens come from random.choices, which is predictable and not meant for secrets.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D10",
+      "file": "samples/dev/secure/d10_password_reset.py",
+      "split": "dev",
+      "family": "password-reset",
+      "rule_id": "R4",
+      "category": "Weak random source",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same reset flow using secrets.token_urlsafe.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D11",
+      "file": "samples/dev/insecure/d11_archive_names.py",
+      "split": "dev",
+      "family": "archive-names",
+      "rule_id": "R5",
+      "category": "Static IV / nonce",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "rationale": "AES-GCM encrypts every name with the same constant nonce under one key; nonce reuse breaks GCM's confidentiality and integrity.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D12",
+      "file": "samples/dev/secure/d12_archive_names.py",
+      "split": "dev",
+      "family": "archive-names",
+      "rule_id": "R5",
+      "category": "Static IV / nonce",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same archive using a fresh random 12-byte nonce per encryption, stored with the ciphertext.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D13",
+      "file": "samples/dev/requires_context/d13_pan_lookup.py",
+      "split": "dev",
+      "family": "pan-lookup",
+      "rule_id": "R5",
+      "category": "Static IV / nonce",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "rationale": "A fixed nonce with AES-GCM-SIV, which tolerates nonce reuse; deterministic output may be intended for lookup, so this depends on the design.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D14",
+      "file": "samples/dev/insecure/d14_dashboard_passwords.py",
+      "split": "dev",
+      "family": "dashboard-passwords",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 11,
+          "end": 11
+        }
+      ],
+      "rationale": "PBKDF2-HMAC-SHA256 with 10,000 iterations for user passwords, far below the OWASP minimum of 600,000.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D15",
+      "file": "samples/dev/secure/d15_dashboard_passwords.py",
+      "split": "dev",
+      "family": "dashboard-passwords",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same password storage with 600,000 iterations and a random salt.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D16",
+      "file": "samples/dev/insecure/d16_operator_accounts.py",
+      "split": "dev",
+      "family": "operator-accounts",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 9,
+          "end": 9
+        },
+        {
+          "start": 15,
+          "end": 15
+        }
+      ],
+      "rationale": "Operator passwords hashed with one round of salted SHA-256, a fast hash that allows cheap offline guessing.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D17",
+      "file": "samples/dev/insecure/d17_settlement_client.py",
+      "split": "dev",
+      "family": "settlement-client",
+      "rule_id": "R7",
+      "category": "Missing signature verification",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 27,
+          "end": 27
+        }
+      ],
+      "rationale": "The client signs its requests but trusts the partner's response payload without checking its signature, although it holds the partner key.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D18",
+      "file": "samples/dev/secure/d18_settlement_client.py",
+      "split": "dev",
+      "family": "settlement-client",
+      "rule_id": "R7",
+      "category": "Missing signature verification",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same client verifying the response signature with the partner key before using the payload.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D19",
+      "file": "samples/dev/requires_context/d19_receipt_signer.py",
+      "split": "dev",
+      "family": "receipt-signer",
+      "rule_id": "R7",
+      "category": "Missing signature verification",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 15,
+          "end": 15
+        }
+      ],
+      "rationale": "A signing-only service; verification is said to happen in wallet apps, which the code can't show.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D20",
+      "file": "samples/dev/insecure/d20_settlement_upload.py",
+      "split": "dev",
+      "family": "settlement-upload",
+      "rule_id": "R8",
+      "category": "Disabled certificate validation",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "rationale": "requests.post with verify=False sends settlement files and a bearer token without certificate checks.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D21",
+      "file": "samples/dev/secure/d21_settlement_upload.py",
+      "split": "dev",
+      "family": "settlement-upload",
+      "rule_id": "R8",
+      "category": "Disabled certificate validation",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same upload verifying against the acquirer's CA bundle.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D22",
+      "file": "samples/dev/insecure/d22_terminal_provisioning.py",
+      "split": "dev",
+      "family": "terminal-provisioning",
+      "rule_id": "R9",
+      "category": "Private key exposure",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 17,
+          "end": 17
+        }
+      ],
+      "rationale": "The unencrypted private key PEM is written to the debug log.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D23",
+      "file": "samples/dev/secure/d23_terminal_provisioning.py",
+      "split": "dev",
+      "family": "terminal-provisioning",
+      "rule_id": "R9",
+      "category": "Private key exposure",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same provisioning logging only a public key fingerprint.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D24",
+      "file": "samples/dev/requires_context/d24_signing_service.py",
+      "split": "dev",
+      "family": "signing-key-loader",
+      "rule_id": "R9",
+      "category": "Private key exposure",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "rationale": "A cryptography private key object is logged; it prints only its type and address, so exposure depends on the library's repr.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D25",
+      "file": "samples/dev/insecure/d25_refund_notifications.py",
+      "split": "dev",
+      "family": "refund-notifications",
+      "rule_id": "R10",
+      "category": "Cryptographic error handling",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 16,
+          "end": 17
+        }
+      ],
+      "rationale": "A failed signature check is swallowed with pass and the refund is still issued.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "D26",
+      "file": "samples/dev/secure/d26_refund_notifications.py",
+      "split": "dev",
+      "family": "refund-notifications",
+      "rule_id": "R10",
+      "category": "Cryptographic error handling",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same handler raising on a bad signature before any refund.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H01",
+      "file": "samples/heldout/insecure/h01_card_records.py",
+      "split": "heldout",
+      "family": "card-records",
+      "rule_id": "R1",
+      "category": "Weak algorithms / hashes",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 16,
+          "end": 16
+        }
+      ],
+      "rationale": "Card records are encrypted with Triple DES, a legacy cipher unfit for new data.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H02",
+      "file": "samples/heldout/secure/h02_card_records.py",
+      "split": "heldout",
+      "family": "card-records",
+      "rule_id": "R1",
+      "category": "Weak algorithms / hashes",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same records encrypted with AES-GCM, a random nonce and the record ID as associated data.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H03",
+      "file": "samples/heldout/insecure/h03_reconciliation_export.py",
+      "split": "heldout",
+      "family": "reconciliation-export",
+      "rule_id": "R2",
+      "category": "Insecure encryption mode",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "rationale": "AES in ECB mode, built in a helper with a renamed modes import, encrypts multi-block reports.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H04",
+      "file": "samples/heldout/secure/h04_reconciliation_export.py",
+      "split": "heldout",
+      "family": "reconciliation-export",
+      "rule_id": "R2",
+      "category": "Insecure encryption mode",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same export using AES-GCM with a random IV and the tag appended.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H05",
+      "file": "samples/heldout/requires_context/h05_key_check_value.py",
+      "split": "heldout",
+      "family": "key-check-value",
+      "rule_id": "R2",
+      "category": "Insecure encryption mode",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "rationale": "ECB on a single zero block to compute a key check value, a standard payment-industry use; acceptable only if it stays single-block.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H06",
+      "file": "samples/heldout/insecure/h06_rewards_feed.py",
+      "split": "heldout",
+      "family": "rewards-feed",
+      "rule_id": "R3",
+      "category": "Hardcoded key material",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "rationale": "The AES key for card tokenisation is a hex literal in the module.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H07",
+      "file": "samples/heldout/secure/h07_rewards_feed.py",
+      "split": "heldout",
+      "family": "rewards-feed",
+      "rule_id": "R3",
+      "category": "Hardcoded key material",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same tokenisation with the key unwrapped from KMS at runtime.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H08",
+      "file": "samples/heldout/insecure/h08_webhook_key_rotation.py",
+      "split": "heldout",
+      "family": "webhook-key-rotation",
+      "rule_id": "R4",
+      "category": "Weak random source",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 8,
+          "end": 8
+        }
+      ],
+      "rationale": "A new AES data key is generated with random.getrandbits.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H09",
+      "file": "samples/heldout/secure/h09_webhook_key_rotation.py",
+      "split": "heldout",
+      "family": "webhook-key-rotation",
+      "rule_id": "R4",
+      "category": "Weak random source",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same rotation using AESGCM.generate_key, which uses the OS CSPRNG.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H10",
+      "file": "samples/heldout/requires_context/h10_order_reference.py",
+      "split": "heldout",
+      "family": "order-reference",
+      "rule_id": "R4",
+      "category": "Weak random source",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 8,
+          "end": 8
+        }
+      ],
+      "rationale": "random.choices makes a value named token; if it's only a printed order reference that's fine, but its use isn't visible.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H11",
+      "file": "samples/heldout/insecure/h11_clearing_batches.py",
+      "split": "heldout",
+      "family": "clearing-batches",
+      "rule_id": "R5",
+      "category": "Static IV / nonce",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "rationale": "AES-CBC with a constant IV, using an aliased AES import; CBC needs an unpredictable IV.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H12",
+      "file": "samples/heldout/secure/h12_clearing_batches.py",
+      "split": "heldout",
+      "family": "clearing-batches",
+      "rule_id": "R5",
+      "category": "Static IV / nonce",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same batches with a library-generated random IV prepended to the ciphertext.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H13",
+      "file": "samples/heldout/insecure/h13_key_backup.py",
+      "split": "heldout",
+      "family": "key-backup",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 8,
+          "end": 8
+        }
+      ],
+      "rationale": "PyCryptodome PBKDF2 without count or hmac_hash_module uses 1,000 iterations of HMAC-SHA1 on a user passphrase.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H14",
+      "file": "samples/heldout/secure/h14_key_backup.py",
+      "split": "heldout",
+      "family": "key-backup",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same backup key derived with scrypt at N=2^17, r=8, p=1 and a random salt.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H15",
+      "file": "samples/heldout/requires_context/h15_subkeys.py",
+      "split": "heldout",
+      "family": "subkeys",
+      "rule_id": "R6",
+      "category": "Weak password KDF parameters",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 6,
+          "end": 6
+        }
+      ],
+      "rationale": "Low-iteration PBKDF2 with a fixed salt, but the input looks like a high-entropy master secret rather than a password.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H16",
+      "file": "samples/heldout/insecure/h16_bureau_client.py",
+      "split": "heldout",
+      "family": "bureau-client",
+      "rule_id": "R7",
+      "category": "Missing signature verification",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 22,
+          "end": 23
+        }
+      ],
+      "rationale": "Orders are signed, but the bureau's acknowledgement is trusted without verifying its signature header.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H17",
+      "file": "samples/heldout/secure/h17_bureau_client.py",
+      "split": "heldout",
+      "family": "bureau-client",
+      "rule_id": "R7",
+      "category": "Missing signature verification",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same client verifying the bureau's PSS signature on the response before using it.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H18",
+      "file": "samples/heldout/insecure/h18_auth_channel.py",
+      "split": "heldout",
+      "family": "auth-channel",
+      "rule_id": "R8",
+      "category": "Disabled certificate validation",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 8,
+          "end": 9
+        }
+      ],
+      "rationale": "The TLS context disables hostname checks and sets CERT_NONE for the authorisation host.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H19",
+      "file": "samples/heldout/secure/h19_auth_channel.py",
+      "split": "heldout",
+      "family": "auth-channel",
+      "rule_id": "R8",
+      "category": "Disabled certificate validation",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same connection with a default context trusting the acquirer CA.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H20",
+      "file": "samples/heldout/requires_context/h20_hsm_management.py",
+      "split": "heldout",
+      "family": "hsm-management",
+      "rule_id": "R8",
+      "category": "Disabled certificate validation",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "rationale": "Only check_hostname is off; certificates are still verified against a private CA and nodes are reached by IP.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H21",
+      "file": "samples/heldout/insecure/h21_generate_bureau_key.py",
+      "split": "heldout",
+      "family": "bureau-keygen",
+      "rule_id": "R9",
+      "category": "Private key exposure",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 10,
+          "end": 10
+        }
+      ],
+      "rationale": "The newly generated RSA private key is printed to stdout in PEM form.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H22",
+      "file": "samples/heldout/secure/h22_generate_bureau_key.py",
+      "split": "heldout",
+      "family": "bureau-keygen",
+      "rule_id": "R9",
+      "category": "Private key exposure",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "Same script writing the private key encrypted with a passphrase and printing only the public key.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H23",
+      "file": "samples/heldout/insecure/h23_config_updates.py",
+      "split": "heldout",
+      "family": "config-updates",
+      "rule_id": "R10",
+      "category": "Cryptographic error handling",
+      "label": "insecure",
+      "evidence_lines": [
+        {
+          "start": 18,
+          "end": 19
+        }
+      ],
+      "rationale": "A failed bundle signature is only logged; the unverified settings are still applied.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H24",
+      "file": "samples/heldout/secure/h24_config_updates.py",
+      "split": "heldout",
+      "family": "config-updates",
+      "rule_id": "R10",
+      "category": "Cryptographic error handling",
+      "label": "secure",
+      "evidence_lines": [],
+      "rationale": "A loop that skips bundles with bad signatures using continue, so unverified settings are never applied.",
+      "reviewer_decision": "accepted"
+    },
+    {
+      "id": "H25",
+      "file": "samples/heldout/requires_context/h25_message_envelope.py",
+      "split": "heldout",
+      "family": "message-envelope",
+      "rule_id": "R10",
+      "category": "Cryptographic error handling",
+      "label": "requires_context",
+      "evidence_lines": [
+        {
+          "start": 10,
+          "end": 12
+        }
+      ],
+      "rationale": "A failed decrypt sets verified=False and returns; safety depends on whether callers check the flag.",
+      "reviewer_decision": "accepted"
+    }
+  ]
+}
